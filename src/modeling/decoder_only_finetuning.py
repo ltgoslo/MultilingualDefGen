@@ -72,22 +72,22 @@ def compute_metrics(eval_preds):
         references=decoded_labels,
         tokenizer=lambda x: x.split(),
     )
-    bert_scores = bert_scorer.compute(
-        predictions=decoded_preds,
-        references=decoded_labels,
-        model_type="bert-base-multilingual-cased",
-        device=device,
-    )
+#    bert_scores = bert_scorer.compute(
+#        predictions=decoded_preds,
+#        references=decoded_labels,
+#        model_type="bert-base-multilingual-cased",
+#        device=device,
+#    )
     result = {k: round(v * 100, 4) for k, v in rouge_scores.items()}
-    result["BERTScore_precision"] = round(
-        (sum(bert_scores["precision"]) / len(bert_scores["precision"])) * 100, 4
-    )
-    result["BERTScore_recall"] = round(
-        (sum(bert_scores["recall"]) / len(bert_scores["recall"])) * 100, 4
-    )
-    result["BERTScore_f1"] = round(
-        (sum(bert_scores["f1"]) / len(bert_scores["f1"])) * 100, 4
-    )
+#    result["BERTScore_precision"] = round(
+#        (sum(bert_scores["precision"]) / len(bert_scores["precision"])) * 100, 4
+#    )
+#    result["BERTScore_recall"] = round(
+#        (sum(bert_scores["recall"]) / len(bert_scores["recall"])) * 100, 4
+#    )
+#    result["BERTScore_f1"] = round(
+#        (sum(bert_scores["f1"]) / len(bert_scores["f1"])) * 100, 4
+#    )
     prediction_lens = [
         np.count_nonzero(pred != tokenizer.pad_token_id) for pred in preds
     ]
@@ -160,6 +160,7 @@ def train(args):
                 "lm_head",
             ],  # all Linear modules
             bias="none",
+            ensure_weight_tying=True, # Remove if  the embeddings in the model are not tied
             task_type="CAUSAL_LM",
         )
     if args.verbose:
@@ -188,7 +189,6 @@ def train(args):
     output_dir = Path(
         f'{args.output_dir}/{args.model_name_or_path.strip("/").replace("/", "-")}-{args.tag}'
     )
-    logging_dir = str(output_dir.parent) + f"/log_{output_dir.name}"
 
     train_dataset = pd.read_csv(args.train_filename, sep="\t").dropna()
     num_train_samples = train_dataset.shape[0]
@@ -208,7 +208,6 @@ def train(args):
 
     trainer_args = SFTConfig(
         output_dir=output_dir,
-        logging_dir=logging_dir,
         logging_strategy=IntervalStrategy.STEPS,
         logging_steps=num_eval_steps,
         eval_strategy=IntervalStrategy.STEPS,
@@ -220,7 +219,7 @@ def train(args):
         learning_rate=args.learning_rate,
         do_eval=True,
         bf16=True,
-        overwrite_output_dir=True,
+#        overwrite_output_dir=True,
         num_train_epochs=args.num_train_epochs,
         warmup_ratio=args.warmup_ratio,
         weight_decay=args.weight_decay,
@@ -236,6 +235,7 @@ def train(args):
         bf16_full_eval=True,
         eval_on_start=True,
         save_total_limit=4,
+        report_to="wandb",
         completion_only_loss=True,
     )
     print(trainer_args)
@@ -324,7 +324,7 @@ if __name__ == "__main__":
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
     rouge_scorer = evaluate.load("rouge")
-    bert_scorer = evaluate.load("bertscore")
+#    bert_scorer = evaluate.load("bertscore")
 
     if arguments.verbose:
         print("-- Load tokenizer --")

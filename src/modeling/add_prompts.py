@@ -27,6 +27,7 @@ prompts = {
     "fi": ". Mitä tarkoittaa <TRG>?",
     "it": ". Qual è la definizione di <TRG>?",
     "es": ". ¿Cuál es la definición de <TRG>?",
+    "sv": ". Vad betyder <TRG>?",
 }
 
 
@@ -49,5 +50,4 @@ if __name__ == "__main__":
         args.output_file,
         sep="\t",
         index=False,
-        compression="gzip",
     )

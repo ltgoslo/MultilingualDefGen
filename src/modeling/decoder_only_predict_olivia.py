@@ -72,7 +72,10 @@ def load_model(args, tokenizer):
             bnb_4bit_compute_dtype=torch.float16,
         )
 
-    model = AutoPeftModelForCausalLM.from_pretrained(**settings)
+    try:
+        model = AutoPeftModelForCausalLM.from_pretrained(**settings)
+    except:
+        model = AutoModelForCausalLM.from_pretrained(**settings)
     model.eval()
 
     return model

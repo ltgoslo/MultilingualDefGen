@@ -6,7 +6,7 @@ We apply definition generators based on open-weights large language models to th
 We fine-tune and [provide publicly open-source definition generation  models](https://huggingface.co/collections/ltg/definition-modeling) performing better than the best submissions of the aforementioned shared task, which employed closed proprietary LLMs. In addition, we find that encoder-decoder definition generators perform on par with their decoder-only counterparts.
 
 ## Download and process axolotl24_shared_task data
-```bash bash/Axolotl24.sh```
+```bash bash/Axolotl24st.sh```
 
 ## Download and process dbnary data
 ```bash bash/Dbnary.sh```

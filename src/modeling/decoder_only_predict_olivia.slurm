@@ -3,11 +3,11 @@
 #SBATCH --job-name=defgen_olmo
 #SBATCH --account=nn9851k
 #SBATCH --partition=accel
-#SBATCH --time=5:00:00
+#SBATCH --time=10:00:00
 #SBATCH --nodes=1
 #SBATCH --ntasks-per-node=1
 #SBATCH --cpus-per-task=8
-#SBATCH --mem=16G
+#SBATCH --mem=32G
 #SBATCH --gpus-per-node=1
 
 source ${HOME}/.bashrc
